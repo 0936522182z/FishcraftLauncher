@@ -1,0 +1,1481 @@
+diff -ruN -x node_modules -x package-lock.json ./app/app.ejs .//app/app.ejs
+--- ./app/app.ejs	2025-11-19 06:27:47.000000000 +0000
++++ .//app/app.ejs	2026-11-08 20:44:21.717535695 +0000
+@@ -5,6 +5,7 @@
+     <script src="./assets/js/scripts/uicore.js"></script>
+     <script src="./assets/js/scripts/uibinder.js"></script>
+     <link type="text/css" rel="stylesheet" href="./assets/css/launcher.css">
++    <link type="text/css" rel="stylesheet" href="./assets/css/theme.css">
+     <style>
+         body {
+             /*background: url('assets/images/backgrounds/<%=bkid%>.jpg') no-repeat center center fixed;*/
+diff -ruN -x node_modules -x package-lock.json ./app/assets/css/theme.css .//app/assets/css/theme.css
+--- ./app/assets/css/theme.css	1970-01-01 00:00:00.000000000 +0000
++++ .//app/assets/css/theme.css	2026-11-09 09:49:22.071933594 +0000
+@@ -0,0 +1,937 @@
++/*******************************************************************************
++ * Operation Launcher | "Harbor Glass" theme
++ *
++ * โหลดต่อจาก launcher.css (ดู app.ejs) เป็นไฟล์ซ้อนทับ
++ * ลบบรรทัด <link> ของไฟล์นี้ใน app.ejs เพื่อกลับไปหน้าตาเดิมของ launcher
++ *
++ * แนวคิด: แผงกระจกฝ้าสีน้ำเงินอมเขียวเข้ม ตัวอักษรเทาอ่อน
++ *  - แท็บที่เลือกอยู่ใช้สีฟ้าอมเขียว (cyan)
++ *  - ปุ่มหลัก (เริ่มเกม) ใช้สีเขียวมรกตที่เดียวให้เด่น
++ ******************************************************************************/
++
++:root {
++    --ink: rgba(14, 22, 30, 0.62);
++    --ink-solid: #101a24;
++    --edge: rgba(255, 255, 255, 0.12);
++    --snow: #eef3f8;
++    --mist: #9fb1c2;
++    --lantern: #0f9468;
++    --lantern-hi: #15a77b;
++    --lantern-lo: #0a7a56;
++    --lantern-ink: #ffffff;
++    --accent-text: #3ddba9;
++    --cyan: #6ee7f3;
++    --danger: #f87171;
++    --glass-blur: blur(18px) saturate(1.25);
++    --pad-x: 32px;
++}
++
++/* ---------- Landing: structure ---------- */
++
++#landingContainer {
++    position: relative;
++    height: 100%;
++    overflow: hidden;
++}
++#landingContainer > #upper { display: none; }
++
++/* ---------- Landing: top bar ---------- */
++
++#topBar {
++    position: absolute;
++    top: 0;
++    left: 0;
++    right: 0;
++    z-index: 600;
++    box-sizing: border-box;
++    display: flex;
++    align-items: center;
++    justify-content: space-between;
++    gap: 20px;
++    padding: 20px var(--pad-x) 28px;
++    background: linear-gradient(to bottom, rgba(4, 8, 14, 0.6), rgba(4, 8, 14, 0));
++}
++#brand {
++    display: flex;
++    align-items: center;
++    gap: 12px;
++    flex: 1 1 0;
++    min-width: 0;
++}
++#image_seal_container {
++    position: relative;
++    flex: none;
++    height: 40px;
++    width: 40px;
++    margin: 0;
++    border-radius: 12px;
++}
++#image_seal {
++    height: 100%;
++    width: 100%;
++    border-radius: 12px;
++    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
++}
++#image_seal_container[update]:before,
++#image_seal_container[update]:after {
++    border-radius: 12px;
++    box-shadow: 0 0 14px var(--lantern-hi);
++}
++#updateAvailableTooltip {
++    left: 0;
++    width: 120px;
++    height: auto;
++    padding: 6px 8px;
++    background: var(--ink-solid);
++    border: 1px solid var(--edge);
++    border-radius: 10px;
++    font-size: 12px;
++}
++#updateAvailableTooltip::after { left: 24px; border-color: transparent transparent var(--ink-solid) transparent; }
++#brand_name {
++    font-family: 'Avenir Medium';
++    font-size: 16px;
++    font-weight: 900;
++    letter-spacing: 0.06em;
++    text-transform: uppercase;
++    white-space: nowrap;
++    overflow: hidden;
++    text-overflow: ellipsis;
++}
++#brand_version {
++    flex: none;
++    padding: 2px 9px;
++    border-radius: 8px;
++    background: rgba(255, 255, 255, 0.1);
++    border: 1px solid var(--edge);
++    color: var(--mist);
++    font-size: 11px;
++    font-weight: 700;
++}
++#brand_version:empty { display: none; }
++
++#topNav {
++    display: flex;
++    align-items: center;
++    gap: 6px;
++    flex: none;
++}
++.navTab {
++    position: relative;
++    display: flex;
++    align-items: center;
++    gap: 8px;
++    padding: 9px 16px;
++    border: 1px solid transparent;
++    border-radius: 12px;
++    background: none;
++    color: #c8d3de;
++    font-family: 'Avenir Medium';
++    font-size: 13px;
++    font-weight: 900;
++    letter-spacing: 0.06em;
++    text-transform: uppercase;
++    cursor: pointer;
++    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
++}
++.navTab svg { width: 16px; height: 16px; flex: none; }
++.navTab:hover, .navTab:focus { background: rgba(255, 255, 255, 0.08); color: #fff; outline: none; }
++.navTab.active {
++    color: var(--cyan);
++    background: rgba(34, 211, 238, 0.12);
++    border-color: rgba(110, 231, 243, 0.45);
++}
++#newsButtonAlert {
++    position: absolute;
++    top: 6px;
++    right: 8px;
++    width: 8px;
++    height: 8px;
++    border-radius: 50%;
++    background: #fbbf24;
++    box-shadow: 0 0 8px #fbbf24;
++}
++
++#topRight {
++    display: flex;
++    align-items: center;
++    justify-content: flex-end;
++    gap: 10px;
++    flex: 1 1 0;
++    min-width: 0;
++}
++
++/* Player pill */
++#user_content {
++    position: relative;
++    display: flex;
++    align-items: center;
++    gap: 10px;
++    padding: 5px 18px 5px 5px;
++    background: var(--ink);
++    border: 1px solid var(--edge);
++    border-radius: 999px;
++    -webkit-backdrop-filter: var(--glass-blur);
++    backdrop-filter: var(--glass-blur);
++    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
++}
++#avatarContainer {
++    flex: none;
++    height: 38px;
++    width: 38px;
++    border: 2px solid rgba(255, 255, 255, 0.25);
++    box-shadow: none;
++    background-size: cover;
++    transition: border-color 0.25s ease;
++}
++#user_content:hover #avatarContainer { border-color: var(--cyan); }
++#user_meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
++#user_text {
++    position: static;
++    min-width: 0;
++    max-width: 150px;
++    overflow: hidden;
++    text-overflow: ellipsis;
++    white-space: nowrap;
++    font-size: 13px;
++    font-weight: 700;
++    letter-spacing: 0.01em;
++    text-align: left;
++    text-shadow: none;
++    color: var(--snow);
++}
++#user_status {
++    font-size: 11px;
++    font-weight: 700;
++    color: #34d399;
++    line-height: 1.2;
++}
++#user_status:empty { display: none; }
++#user_status::before { content: '\2022'; margin-right: 4px; }
++#avatarOverlay {
++    position: absolute;
++    inset: 0;
++    width: 100%;
++    height: 100%;
++    border-radius: 999px;
++    font-size: 0;
++    background: rgba(255, 255, 255, 0.06);
++}
++
++/* Icon buttons (social links) */
++#mediaContent {
++    display: flex;
++    flex-direction: row;
++    align-items: center;
++    gap: 10px;
++    width: auto;
++    height: auto;
++    margin: 0;
++    padding: 0;
++    background: none;
++    border: none;
++    box-shadow: none;
++    -webkit-backdrop-filter: none;
++    backdrop-filter: none;
++}
++#internalMedia { display: none; }
++#externalMedia { display: flex; flex-direction: row; gap: 10px; }
++.mediaDivider { display: none; }
++.mediaContainer {
++    height: 42px;
++    width: 42px;
++    background: var(--ink);
++    border: 1px solid var(--edge);
++    border-radius: 14px;
++    -webkit-backdrop-filter: var(--glass-blur);
++    backdrop-filter: var(--glass-blur);
++    transition: background 0.2s ease, border-color 0.2s ease;
++}
++.mediaContainer:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.25); }
++.mediaSVG {
++    height: 18px;
++    width: 20px;
++    fill: var(--mist);
++    transition: transform 0.2s ease, fill 0.2s ease;
++}
++.mediaSVG:hover,
++.mediaURL:focus .mediaSVG,
++.mediaSVG:active {
++    height: 18px;
++    fill: #fff;
++    transform: scale(1.12);
++}
++
++/* ---------- Landing: bottom area ---------- */
++
++#landingContainer > #lower {
++    position: absolute;
++    inset: 0;
++    height: auto;
++    box-sizing: border-box;
++    display: flex;
++    flex-direction: column;
++    justify-content: flex-end;
++    gap: 14px;
++    padding: 0 var(--pad-x) var(--pad-x);
++    pointer-events: none;
++    background: linear-gradient(to top, rgba(4, 8, 14, 0.8) 0%, rgba(4, 8, 14, 0.35) 28%, rgba(4, 8, 14, 0) 55%);
++}
++#landingContainer > #lower > #left,
++#landingContainer > #lower > #center,
++#landingContainer > #lower > #right {
++    position: relative;
++    width: auto;
++    height: auto;
++    top: 0;
++    display: block;
++    pointer-events: auto;
++}
++#landingContainer > #lower > #left   { align-self: flex-start; margin-bottom: 6vh; }
++#landingContainer > #lower > #center { display: none; }
++#landingContainer > #lower > #right  { align-self: stretch; }
++#landingContainer > #lower > #left #content { position: static; display: block; }
++
++.bot_label { font-size: 12px; letter-spacing: 0.02em; color: var(--snow); }
++
++/* Server status card */
++#statusCard {
++    width: 300px;
++    box-sizing: border-box;
++    padding: 16px 20px 12px;
++    background: var(--ink);
++    border: 1px solid var(--edge);
++    border-radius: 22px;
++    -webkit-backdrop-filter: var(--glass-blur);
++    backdrop-filter: var(--glass-blur);
++    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
++}
++.sc_head {
++    display: flex;
++    align-items: center;
++    justify-content: space-between;
++    padding-bottom: 12px;
++    margin-bottom: 6px;
++    border-bottom: 1px solid var(--edge);
++}
++.sc_title {
++    font-family: 'Avenir Medium';
++    font-size: 13px;
++    font-weight: 900;
++    letter-spacing: 0.08em;
++    text-transform: uppercase;
++    color: var(--mist);
++}
++#serverStateBadge {
++    display: inline-flex;
++    align-items: center;
++    gap: 6px;
++    padding: 3px 12px;
++    border-radius: 999px;
++    font-size: 12px;
++    font-weight: 700;
++    border: 1px solid transparent;
++}
++#serverStateBadge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
++.state-offline { color: var(--danger); background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35) !important; }
++.state-online  { color: #34d399; background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35) !important; }
++#serverStateBadge.state-offline, #serverStateBadge.state-online { border-width: 1px; border-style: solid; }
++.sc_row {
++    position: relative;
++    display: flex;
++    align-items: center;
++    justify-content: space-between;
++    padding: 6px 0;
++    font-size: 13px;
++    color: var(--snow);
++}
++.sc_label { color: var(--mist); }
++#player_count, #server_ping, #server_game_version {
++    margin: 0;
++    font-size: 13px;
++    font-weight: 700;
++    color: var(--snow);
++    text-shadow: none;
++}
++#mojangStatusWrapper { cursor: pointer; }
++#mojang_status_icon { margin: 0; font-size: 24px; line-height: 0.5; }
++#mojangStatusTooltip {
++    min-height: 0;
++    width: 200px;
++    left: auto;
++    right: 0;
++    margin-left: 0;
++    transform: none;
++    padding: 10px 14px;
++    background: var(--ink-solid);
++    border: 1px solid var(--edge);
++    border-radius: 14px;
++}
++#mojangStatusTooltip:after { left: auto; right: 14px; border-color: var(--ink-solid) transparent transparent transparent; }
++.mojangStatusNEBar { background: rgba(255, 255, 255, 0.18); }
++
++/* Bottom bar */
++#landingContainer > #lower > #right .bot_wrapper {
++    display: flex;
++    align-items: center;
++    min-height: 72px;
++    box-sizing: border-box;
++    padding: 12px 16px;
++    background: var(--ink);
++    border: 1px solid var(--edge);
++    border-radius: 24px;
++    -webkit-backdrop-filter: var(--glass-blur);
++    backdrop-filter: var(--glass-blur);
++    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
++}
++#landingContainer > #lower > #right #launch_content {
++    position: static;
++    width: 100%;
++    align-items: center;
++    gap: 10px;
++}
++#server_selection_button {
++    flex: 1 1 auto;
++    min-width: 0;
++    display: flex;
++    align-items: center;
++    gap: 14px;
++    padding: 4px 10px 4px 4px;
++    border-radius: 16px;
++    text-align: left;
++    line-height: 1.3;
++    color: var(--snow);
++}
++#server_selection_button:hover, #server_selection_button:focus { background: rgba(255, 255, 255, 0.06); text-shadow: none; color: var(--snow); }
++#server_selection_button:active { color: var(--snow); text-shadow: none; }
++#server_icon {
++    flex: none;
++    height: 48px;
++    width: 48px;
++    border-radius: 12px;
++    object-fit: cover;
++    background: rgba(255, 255, 255, 0.08);
++    box-shadow: 0 0 0 1px var(--edge);
++}
++#server_icon[hidden] { display: none; }
++#server_text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
++#server_nameRow { display: flex; align-items: center; gap: 10px; min-width: 0; }
++#server_name {
++    font-size: 18px;
++    font-weight: 900;
++    overflow: hidden;
++    text-overflow: ellipsis;
++    white-space: nowrap;
++}
++#server_switch {
++    flex: none;
++    padding: 1px 8px;
++    border-radius: 6px;
++    background: rgba(255, 255, 255, 0.12);
++    color: var(--mist);
++    font-size: 11px;
++    font-weight: 700;
++}
++#server_meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mist); white-space: nowrap; }
++#server_loader {
++    padding: 1px 7px;
++    border-radius: 5px;
++    border: 1px solid rgba(245, 158, 11, 0.6);
++    background: rgba(245, 158, 11, 0.14);
++    color: #fbbf24;
++    font-size: 10px;
++    font-weight: 900;
++    letter-spacing: 0.06em;
++}
++#server_loader[hidden] { display: none; }
++.dotSep { color: rgba(255, 255, 255, 0.3); }
++#server_state_text { font-weight: 700; }
++#landingContainer > #lower .bot_divider { display: none; }
++
++#launch_button {
++    flex: none;
++    display: flex;
++    align-items: center;
++    gap: 10px;
++    height: 48px;
++    padding: 0 30px;
++    border-radius: 14px;
++    background: linear-gradient(180deg, var(--lantern-hi) 0%, var(--lantern-lo) 100%);
++    color: #fff;
++    font-size: 15px;
++    font-weight: 900;
++    letter-spacing: 0.06em;
++    text-transform: uppercase;
++    text-shadow: none;
++    box-shadow: 0 0 0 1px rgba(150, 255, 220, 0.25) inset, 0 6px 20px rgba(16, 185, 129, 0.3);
++    transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.25s ease;
++}
++#launch_button::after {
++    content: '';
++    border-style: solid;
++    border-width: 5px 0 5px 8px;
++    border-color: transparent transparent transparent #fff;
++}
++#launch_button:hover, #launch_button:focus {
++    text-shadow: none;
++    transform: translateY(-1px);
++    filter: brightness(1.1);
++    box-shadow: 0 0 0 1px rgba(150, 255, 220, 0.4) inset, 0 8px 28px rgba(16, 185, 129, 0.5);
++}
++#launch_button:active { color: #fff; text-shadow: none; transform: translateY(1px); filter: brightness(0.95); }
++#launch_button:disabled {
++    color: var(--mist);
++    background: rgba(255, 255, 255, 0.08);
++    box-shadow: none;
++    filter: none;
++    transform: none;
++}
++#launch_button:disabled::after { border-left-color: var(--mist); }
++
++#open_folder_button {
++    flex: none;
++    display: flex;
++    align-items: center;
++    justify-content: center;
++    height: 48px;
++    width: 48px;
++    padding: 0;
++    border: 1px solid var(--edge);
++    border-radius: 14px;
++    background: rgba(255, 255, 255, 0.06);
++    color: var(--snow);
++    cursor: pointer;
++    transition: background 0.2s ease, border-color 0.2s ease;
++}
++#open_folder_button svg { width: 20px; height: 20px; }
++#open_folder_button:hover, #open_folder_button:focus { background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.25); outline: none; }
++
++/* Launch progress (shown while the game is starting) */
++/* uicore.js pins these two to a fixed max-width inline, so !important is required. */
++#launch_details { max-width: none !important; }
++#launch_details_right { max-width: none !important; }
++#launch_progress, #launch_progress[value] { width: 100% !important; }
++#launch_progress_label { width: auto !important; }
++#launch_details {
++    position: static;
++    width: 100%;
++    align-items: center;
++    gap: 18px;
++    padding: 0 8px;
++}
++#launch_details_left { display: flex; }
++#launch_progress_label {
++    min-width: 56px;
++    max-width: none;
++    font-size: 22px;
++    font-weight: 900;
++    text-align: left;
++    color: var(--accent-text);
++    text-shadow: none;
++}
++#launch_details_right { flex: 1 1 auto; min-width: 0; gap: 8px; }
++#launch_progress[value] {
++    width: 100%;
++    height: 8px;
++    border-radius: 999px;
++    overflow: hidden;
++}
++#launch_progress[value]::-webkit-progress-bar { background-color: rgba(255, 255, 255, 0.14); }
++#launch_progress[value]::-webkit-progress-value {
++    background: linear-gradient(90deg, var(--lantern-lo), #34d399);
++    border-radius: 999px;
++}
++#launch_details_text { font-size: 12px; color: var(--mist); }
++
++/* Distribution source pill */
++#distroPill {
++    position: absolute;
++    right: 0;
++    bottom: calc(100% + 12px);
++    display: flex;
++    align-items: center;
++    gap: 8px;
++    padding: 6px 14px;
++    background: var(--ink);
++    border: 1px solid var(--edge);
++    border-radius: 999px;
++    -webkit-backdrop-filter: var(--glass-blur);
++    backdrop-filter: var(--glass-blur);
++    font-size: 12px;
++    font-weight: 700;
++    color: var(--snow);
++}
++#distroPill .pillDot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
++#distroPill.local .pillDot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
++
++/* ---------- News view sits under the top bar ---------- */
++#newsContent { height: calc(100% - 110px); }
++#newsArticleTitle { font-size: 22px; }
++
++/* ---------- Accessibility ---------- */
++
++#landingContainer button:focus-visible,
++#landingContainer a:focus-visible {
++    outline: 2px solid var(--accent-text);
++    outline-offset: 3px;
++}
++
++@media (prefers-reduced-motion: reduce) {
++    #launch_button { animation: none; }
++    #newsButton,
++    .mediaSVG,
++    #settingsSVG { transition: none; }
++}
++
++@media (max-width: 1100px) {
++    :root { --pad-x: 28px; }
++    #launch_button { padding: 12px 30px; }
++    #launch_progress[value] { width: 180px; }
++}
++
++
++/*******************************************************************************
++ * Part 2 | Other views (welcome, login, settings, overlays, news)
++ ******************************************************************************/
++
++/* ---------- Shared: full-screen views get a deeper, softer backdrop ---------- */
++
++#welcomeContainer,
++#loginContainer,
++#loginOptionsContainer,
++#waitingContainer {
++    background: radial-gradient(ellipse at 50% 40%, rgba(10, 16, 28, 0.62) 0%, rgba(5, 9, 17, 0.88) 100%);
++}
++
++/* Primary text buttons that used to be glowing words become lantern pills. */
++#welcomeButton,
++#loginButton {
++    right: 0;
++    margin: 10px 0;
++    padding: 12px 32px;
++    border-radius: 999px;
++    background: linear-gradient(180deg, var(--lantern-hi) 0%, var(--lantern) 45%, var(--lantern-lo) 100%);
++    color: var(--lantern-ink);
++    letter-spacing: 0.04em;
++    box-shadow: 0 0 0 1px rgba(150, 255, 220, 0.35) inset, 0 6px 22px rgba(16, 185, 129, 0.4);
++    transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.25s ease;
++}
++#welcomeButton:hover, #welcomeButton:focus,
++#loginButton:hover, #loginButton:focus {
++    text-shadow: none;
++    filter: brightness(1.08);
++    transform: translateY(-1px);
++    box-shadow: 0 0 0 1px rgba(150, 255, 220, 0.5) inset, 0 8px 32px rgba(16, 185, 129, 0.65);
++}
++#welcomeButton:active, #loginButton:active {
++    color: var(--lantern-ink);
++    text-shadow: none;
++    transform: translateY(1px);
++}
++#welcomeButton:disabled, #loginButton:disabled {
++    color: var(--mist);
++    background: rgba(255, 255, 255, 0.08);
++    box-shadow: none;
++}
++#welcomeButton[loading], #loginButton[loading] { color: var(--lantern-ink); }
++#welcomeSVG .arrowLine, #loginSVG .arrowLine { stroke: var(--lantern-ink); }
++#welcomeButton:disabled .arrowLine, #loginButton:disabled .arrowLine { stroke: var(--mist); }
++.circle-loader { border-color: rgba(43, 22, 4, 0.35); border-left-color: var(--lantern-ink); }
++
++/* ---------- Welcome ---------- */
++
++#welcomeImageSeal {
++    height: 150px;
++    width: 150px;
++    margin-top: 0;
++    border-radius: 36px;
++    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
++}
++#welcomeHeader {
++    font-size: 26px;
++    letter-spacing: 0.02em;
++    text-shadow: none;
++}
++#welcomeDescription,
++#welcomeDescCTA {
++    max-width: 560px;
++    font-size: 14px;
++    line-height: 1.7;
++    text-align: center;
++    color: var(--mist);
++    text-shadow: none;
++}
++#welcomeButton { margin-top: 28px; margin-bottom: 0; right: 0; }
++
++/* ---------- Login ---------- */
++
++#loginImageSeal {
++    border-radius: 28px;
++    border: none;
++    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.14);
++}
++#loginSubheader {
++    font-size: 18px;
++    letter-spacing: 0.02em;
++}
++.loginField {
++    width: 300px;
++    padding: 13px 20px;
++    border: 1px solid var(--edge);
++    border-radius: 999px;
++    background: var(--ink);
++    color: var(--snow);
++    font-size: 13px;
++    letter-spacing: 0.02em;
++    transition: border-color 0.25s ease, box-shadow 0.25s ease;
++}
++.loginField:focus {
++    border-color: var(--lantern);
++    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
++}
++.loginField::-webkit-input-placeholder { font-size: 13px; letter-spacing: 0.02em; color: var(--mist); }
++.loginErrorSpan { top: -14px; font-size: 11px; text-align: left; padding-left: 20px; box-sizing: border-box; }
++#loginForm a:hover, #loginForm a:focus { color: var(--accent-text); }
++#checkmarkContainer .loginCheckmark:after { border-color: var(--lantern); }
++.loginCheckmark { border-radius: 4px; }
++#loginCancelIcon { border-color: var(--edge); background: var(--ink); }
++#loginCancelButton:hover #loginCancelIcon, #loginCancelButton:focus #loginCancelIcon { box-shadow: none; border-color: var(--lantern); }
++#loginCancelButton:hover #loginCancelText, #loginCancelButton:focus #loginCancelText,
++#loginCancelButton:hover #loginCancelIcon, #loginCancelButton:focus #loginCancelIcon { text-shadow: none; }
++
++/* ---------- Login options ---------- */
++
++.loginOptionButton {
++    height: 56px;
++    border-radius: 18px;
++    background: var(--ink);
++    border-color: var(--edge);
++    -webkit-backdrop-filter: var(--glass-blur);
++    backdrop-filter: var(--glass-blur);
++    font-size: 14px;
++}
++.loginOptionButton:hover, .loginOptionButton:focus {
++    background: rgba(16, 185, 129, 0.12);
++    border-color: rgba(16, 185, 129, 0.55);
++    text-shadow: none;
++}
++#loginOptionCancelButton:hover, #loginOptionCancelButton:focus { text-shadow: none; color: var(--accent-text); }
++
++/* ---------- Settings ---------- */
++
++#settingsContainer {
++    background-color: rgba(6, 10, 18, 0.78);
++    -webkit-backdrop-filter: blur(18px) saturate(1.2);
++    backdrop-filter: blur(18px) saturate(1.2);
++}
++#settingsContainerLeft { background: rgba(0, 0, 0, 0.18); border-right: 1px solid var(--edge); }
++#settingsNavHeaderText { font-size: 22px; font-family: 'Avenir Medium'; }
++
++.settingsNavItem {
++    margin: 3px 0;
++    padding: 8px 22px;
++    border-left: 2px solid transparent;
++    border-radius: 0 12px 12px 0;
++    color: var(--mist);
++    font-size: 14px;
++}
++.settingsNavItem:hover, .settingsNavItem:focus {
++    color: #fff;
++    text-shadow: none;
++    background: rgba(255, 255, 255, 0.05);
++}
++.settingsNavItem[selected] {
++    color: #fff;
++    border-left-color: var(--lantern);
++    background: rgba(16, 185, 129, 0.10);
++}
++.settingsNavDivider { background: var(--edge); }
++#settingsNavDone {
++    margin: 5px 0 5px 20px;
++    padding: 10px 30px;
++    border-radius: 999px;
++    background: linear-gradient(180deg, var(--lantern-hi) 0%, var(--lantern) 45%, var(--lantern-lo) 100%);
++    color: var(--lantern-ink);
++    font-weight: 900;
++    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
++}
++#settingsNavDone:hover, #settingsNavDone:focus { text-shadow: none; filter: brightness(1.08); }
++#settingsNavDone:active { text-shadow: none; color: var(--lantern-ink); filter: brightness(0.95); }
++#settingsNavDone:disabled { color: var(--mist); background: rgba(255, 255, 255, 0.08); box-shadow: none; }
++
++.settingsTabHeaderText { font-size: 24px; }
++.settingsTabHeaderDesc { color: var(--mist); font-size: 13px; }
++.settingsTab::-webkit-scrollbar { width: 4px; }
++
++/* Cards */
++.settingsSelServContainer,
++.settingsAuthAccount,
++#settingsAboutCurrentContainer,
++.settingsChangelogContainer,
++#settingsUpdateStatusContainer,
++#settingsReqModsContent,
++#settingsOptModsContent,
++#settingsDropinModsContent {
++    background: var(--ink);
++    border: 1px solid var(--edge);
++    border-radius: 16px;
++}
++.settingsAuthAccount { overflow: hidden; }
++
++/* Rows & dividers */
++.settingsFieldContainer,
++.settingsFileSelContainer,
++#settingsGameResolutionContainer,
++#settingsMemoryContainer { border-bottom-color: var(--edge); }
++.settingsDivider { background: var(--edge); }
++.settingsModsHeader,
++.settingsAuthAccountTypeHeader,
++#settingsMemoryTitle,
++#settingsAboutCurrentHeadline,
++.settingsChangelogHeadline,
++#settingsUpdateStatusHeadline,
++#settingsUpdateVersion { border-bottom-color: var(--edge); }
++.settingsSubMod { border-left-color: var(--edge); }
++.settingsFieldTitle { font-size: 15px; }
++.settingsFieldDesc,
++.settingsFileSelDesc,
++#settingsMemoryDesc,
++#settingsJVMOptsDesc,
++#settingsShaderpackDesc { color: var(--mist); }
++
++/* Inputs */
++#settingsContainer input[type=number],
++#settingsContainer input[type=text] {
++    background: var(--ink);
++    border: 1px solid var(--edge);
++    border-radius: 10px;
++}
++#settingsContainer input[type=number]:focus,
++#settingsContainer input[type=text]:focus {
++    border-color: var(--lantern);
++    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
++}
++.settingsFileSelIcon { background: rgba(255, 255, 255, 0.08); border-radius: 10px 0 0 10px; }
++.settingsFileSelVal { border-radius: 0 !important; }
++.settingsFileSelButton { background: rgba(255, 255, 255, 0.08); border-radius: 0 10px 10px 0; padding: 0 14px; color: #fff; }
++.settingsFileSelButton:hover, .settingsFileSelButton:focus { text-shadow: none; background: rgba(16, 185, 129, 0.2); }
++#settingsJVMOptsVal { border-radius: 0 10px 10px 0 !important; }
++
++/* Toggle + slider */
++.toggleSwitch { width: 44px; height: 24px; }
++.toggleSwitchSlider { background-color: rgba(255, 255, 255, 0.16); border-color: var(--edge); }
++.toggleSwitchSlider:before { height: 16px; width: 16px; left: 3px; bottom: 3px; }
++.toggleSwitch input:checked + .toggleSwitchSlider { background-color: var(--lantern); border-color: var(--lantern); }
++.toggleSwitch input:checked + .toggleSwitchSlider:before { transform: translateX(20px); }
++.rangeSlider { background: rgba(255, 255, 255, 0.14); }
++.rangeSliderBar { background: linear-gradient(90deg, var(--lantern-lo), var(--lantern-hi)); }
++.rangeSliderTrack { background: #fff; box-shadow: 0 0 10px rgba(16, 185, 129, 0.6); }
++
++/* Select */
++.settingsSelectSelected,
++.settingsSelectOptions div { background: var(--ink-solid); border-color: var(--edge); }
++.settingsSelectSelected { border-radius: 10px; }
++.settingsSelectSelected.select-arrow-active { border-radius: 10px 10px 0 0; }
++.settingsSelectOptions { border-color: var(--edge); border-radius: 0 0 10px 10px; }
++.settingsSelectOptions div:hover, .settingsSelectOptions div[selected] { background-color: rgba(16, 185, 129, 0.18) !important; }
++
++/* Account buttons */
++.settingsAddAuthAccount { color: var(--accent-text); }
++.settingsAddAuthAccount:hover, .settingsAddAuthAccount:focus { text-shadow: none; color: var(--lantern); }
++.settingsAuthAccountSelect:hover:not([selected]), .settingsAuthAccountSelect:focus:not([selected]) { text-shadow: none; color: var(--accent-text); }
++.settingsAuthAccountSelect[selected] { color: var(--accent-text); }
++.settingsAuthAccountLogOut { border-radius: 999px; padding: 4px 14px; }
++.settingsSwitchServerButton { border-radius: 999px; padding: 5px 14px; }
++.settingsSwitchServerButton:hover, .settingsSwitchServerButton:focus { box-shadow: none; background: rgba(16, 185, 129, 0.2); border-color: var(--lantern); }
++
++/* Mods */
++.settingsModStatus { background-color: #8a3a35; }
++.settingsBaseMod[enabled] > .settingsModContent > .settingsModMainWrapper > .settingsModStatus { background-color: var(--lantern); box-shadow: 0 0 8px rgba(16, 185, 129, 0.7); }
++#settingsDropinFileSystemButton,
++#settingsShaderpackButton { background: var(--ink); border-color: var(--edge); border-radius: 14px; }
++#settingsDropinFileSystemButton:hover, #settingsDropinFileSystemButton:focus, #settingsDropinFileSystemButton[drag],
++#settingsShaderpackButton:hover, #settingsShaderpackButton:focus, #settingsShaderpackButton[drag] {
++    background: rgba(16, 185, 129, 0.12);
++    border-color: rgba(16, 185, 129, 0.5);
++    text-shadow: none;
++}
++
++/* About / update */
++#settingsAboutLogo { border-radius: 8px; }
++#settingsAboutCurrentVersionCheck, #settingsUpdateVersionCheck { background: var(--lantern); color: var(--lantern-ink); }
++#settingsAboutCurrentVersionTitle, #settingsUpdateVersionTitle { color: var(--accent-text); }
++#settingsUpdateActionButton:hover, #settingsUpdateActionButton:focus { text-shadow: none; color: var(--accent-text); }
++.settingsAboutButton:hover, .settingsAboutButton:focus { color: var(--accent-text); }
++
++/* ---------- Overlay (dialogs, server + account pickers) ---------- */
++
++#overlayContainer {
++    background: rgba(5, 9, 17, 0.62);
++    -webkit-backdrop-filter: blur(6px);
++    backdrop-filter: blur(6px);
++}
++#overlayContent {
++    width: 360px;
++    padding: 30px 34px;
++    background: var(--ink-solid);
++    border: 1px solid var(--edge);
++    border-radius: 24px;
++    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
++}
++#overlayTitle { font-size: 22px; letter-spacing: 0.01em; }
++#overlayDesc { font-size: 13px; font-weight: normal; line-height: 1.6; color: var(--mist); }
++#overlayAcknowledge,
++#serverSelectConfirm,
++#accountSelectConfirm,
++#accountSelectManage {
++    padding: 8px 26px;
++    border: none;
++    border-radius: 999px;
++    background: linear-gradient(180deg, var(--lantern-hi) 0%, var(--lantern) 45%, var(--lantern-lo) 100%);
++    color: var(--lantern-ink);
++    font-size: 13px;
++    font-weight: 900;
++    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
++}
++#overlayAcknowledge:hover, #overlayAcknowledge:focus,
++#serverSelectConfirm:hover, #serverSelectConfirm:focus,
++#accountSelectConfirm:hover, #accountSelectConfirm:focus { box-shadow: 0 8px 28px rgba(16, 185, 129, 0.6); filter: brightness(1.08); }
++#overlayAcknowledge:active, #serverSelectConfirm:active, #accountSelectConfirm:active { color: var(--lantern-ink); filter: brightness(0.95); }
++#accountSelectManage { background: rgba(255, 255, 255, 0.08); color: #fff; box-shadow: none; margin-top: 8px; }
++#overlayDismiss, #serverSelectCancel, #accountSelectCancel { font-size: 12px; padding-top: 8px; }
++
++.serverListing,
++.accountListing {
++    border-radius: 16px;
++    background: var(--ink);
++    border: 1px solid var(--edge);
++}
++.serverListing { width: 420px; padding: 6px 0; }
++.serverListing:hover, .serverListing:focus,
++.accountListing:hover, .accountListing:focus { border-color: rgba(16, 185, 129, 0.5); }
++.serverListing[selected], .accountListing[selected] { border-color: var(--lantern); }
++.serverListingImg { border-radius: 10px; margin-left: 10px; }
++.serverListingVersion { background: rgba(16, 185, 129, 0.22); color: var(--accent-text); border-radius: 6px; padding: 1px 6px; }
++.serverListingDescription { font-weight: normal; color: var(--mist); }
++
++/* ---------- News ---------- */
++
++#newsArticleTitle { font-size: 22px; }
++#newsArticleTitle:hover, #newsArticleTitle:focus { text-shadow: none; color: var(--accent-text); }
++#newsArticleDate { background: rgba(255, 255, 255, 0.92); border-radius: 6px; padding: 1px 8px; }
++#newsArticleAuthor { background: rgba(16, 185, 129, 0.25); color: var(--accent-text); border-radius: 6px; padding: 1px 8px; }
++#newsArticleContentScrollable { font-size: 14px; line-height: 1.7; }
++#newsArticleContentScrollable a:hover, #newsArticleContentScrollable a:focus { color: var(--accent-text); }
++#newsArticleContentScrollable::-webkit-scrollbar { width: 4px; }
++#newsErrorRetry:hover, #newsErrorRetry:focus { text-shadow: none; color: var(--accent-text); }
++
++/* ---------- Focus ring for every view ---------- */
++
++#main button:focus-visible,
++#main a:focus-visible,
++#overlayContainer button:focus-visible,
++#overlayContainer a:focus-visible,
++#main input:focus-visible {
++    outline: 2px solid var(--accent-text);
++    outline-offset: 3px;
++}
+diff -ruN -x node_modules -x package-lock.json ./app/assets/dev_distribution_stub.json .//app/assets/dev_distribution_stub.json
+--- ./app/assets/dev_distribution_stub.json	1970-01-01 00:00:00.000000000 +0000
++++ .//app/assets/dev_distribution_stub.json	2026-11-08 20:19:03.240357512 +0000
+@@ -0,0 +1,18 @@
++{
++    "version": "1.0.0",
++    "rss": "",
++    "servers": [
++        {
++            "id": "temporary-offline-1.20.1",
++            "name": "Offline Mode (Temporary)",
++            "description": "Placeholder server used while the remote distribution index is bypassed.",
++            "icon": "",
++            "version": "1.0.0",
++            "address": "localhost:25565",
++            "minecraftVersion": "1.20.1",
++            "mainServer": true,
++            "autoconnect": false,
++            "modules": []
++        }
++    ]
++}
+diff -ruN -x node_modules -x package-lock.json ./app/assets/js/distromanager.js .//app/assets/js/distromanager.js
+--- ./app/assets/js/distromanager.js	2025-11-19 06:27:47.000000000 +0000
++++ .//app/assets/js/distromanager.js	2026-11-08 21:03:09.492933504 +0000
+@@ -1,10 +1,43 @@
++const path = require('path')
++const fs   = require('fs-extra')
+ const { DistributionAPI } = require('helios-core/common')
+ 
+ const ConfigManager = require('./configmanager')
+ 
+ exports.REMOTE_DISTRO_URL = 'https://api.zakuranetwork.online/data/nolan/OPData/distribution.json'
+ 
+-const api = new DistributionAPI(
++/**
++ * TEMPORARY SWITCH
++ * ----------------
++ * true  = ข้ามการดาวน์โหลด distribution index จากเซิร์ฟเวอร์ (ไม่ขึ้น Fatal Error แล้ว)
++ *         จะใช้ไฟล์ distribution.json ที่เคยแคชไว้ในโฟลเดอร์ launcher ถ้ามี
++ *         ถ้าไม่มี จะใช้ไฟล์จำลอง app/assets/dev_distribution_stub.json แทน
++ * false = กลับมาทำงานแบบปกติ (โหลดจากเซิร์ฟเวอร์)
++ */
++const BYPASS_REMOTE_DISTRO = true
++exports.BYPASS_REMOTE_DISTRO = BYPASS_REMOTE_DISTRO
++
++class BypassableDistributionAPI extends DistributionAPI {
++
++    async _loadDistributionNullable() {
++        if(!BYPASS_REMOTE_DISTRO) {
++            return super._loadDistributionNullable()
++        }
++
++        // 1. Previously cached real distribution (if any).
++        const cached = await this.readDistributionFromFile(this.distroPath)
++        if(cached != null) {
++            return cached
++        }
++
++        // 2. Bundled placeholder.
++        const stub = path.join(__dirname, '..', 'dev_distribution_stub.json')
++        return fs.readJson(stub)
++    }
++
++}
++
++const api = new BypassableDistributionAPI(
+     ConfigManager.getLauncherDirectory(),
+     null, // Injected forcefully by the preloader.
+     null, // Injected forcefully by the preloader.
+@@ -12,4 +45,4 @@
+     false
+ )
+ 
+-exports.DistroAPI = api
+\ No newline at end of file
++exports.DistroAPI = api
+diff -ruN -x node_modules -x package-lock.json ./app/assets/js/preloader.js .//app/assets/js/preloader.js
+--- ./app/assets/js/preloader.js	2025-11-19 06:27:47.000000000 +0000
++++ .//app/assets/js/preloader.js	2026-11-08 20:54:25.887297367 +0000
+@@ -39,7 +39,14 @@
+             ConfigManager.save()
+         }
+     }
+-    ipcRenderer.send('distributionIndexDone', data != null)
++    // Wait until the page has parsed (uibinder.js registers its listener in <head>)
++    // so the event can't be lost when the distribution loads instantly (local/bypass mode).
++    const notify = () => ipcRenderer.send('distributionIndexDone', data != null)
++    if(document.readyState === 'loading'){
++        document.addEventListener('DOMContentLoaded', notify, { once: true })
++    } else {
++        notify()
++    }
+ }
+ 
+ // Ensure Distribution is downloaded and cached.
+diff -ruN -x node_modules -x package-lock.json ./app/assets/js/scripts/landing.js .//app/assets/js/scripts/landing.js
+--- ./app/assets/js/scripts/landing.js	2025-11-19 06:27:47.000000000 +0000
++++ .//app/assets/js/scripts/landing.js	2026-11-08 21:03:09.492357801 +0000
+@@ -137,18 +137,70 @@
+ // Bind selected account
+ function updateSelectedAccount(authUser){
+     let username = Lang.queryJS('landing.selectedAccount.noAccountSelected')
++    let accountType = ''
+     if(authUser != null){
+         if(authUser.displayName != null){
+             username = authUser.displayName
+         }
+         if(authUser.uuid != null){
+-            document.getElementById('avatarContainer').style.backgroundImage = `url('https://mc-heads.net/body/${authUser.uuid}/right')`
++            document.getElementById('avatarContainer').style.backgroundImage = `url('https://mc-heads.net/avatar/${authUser.uuid}/80')`
+         }
++        accountType = authUser.type === 'microsoft' ? 'Microsoft' : 'Mojang'
+     }
+-    user_text.innerHTML = username
++    user_text.textContent = username
++    document.getElementById('user_status').textContent = accountType
+ }
+ updateSelectedAccount(ConfigManager.getSelectedAccount())
+ 
++
++/**
++ * Update the server info shown in the bottom bar and the status card.
++ *
++ * @param {Object} serv The selected HeliosServer (or null).
++ */
++function setServerInfoUI(serv){
++    const raw = serv != null ? serv.rawServer : null
++    document.getElementById('server_name').textContent = raw != null ? raw.name : Lang.queryJS('landing.noSelection')
++
++    const icon = document.getElementById('server_icon')
++    if(raw != null && raw.icon){
++        icon.src = raw.icon
++        icon.hidden = false
++    } else {
++        icon.removeAttribute('src')
++        icon.hidden = true
++    }
++
++    const loaderEl = document.getElementById('server_loader')
++    let loader = null
++    if(raw != null && Array.isArray(raw.modules)){
++        const mdl = raw.modules.find(m => ['ForgeHosted', 'Forge', 'Fabric', 'LiteLoader'].includes(m.type))
++        if(mdl != null){
++            loader = mdl.type === 'Fabric' ? 'FABRIC' : (mdl.type === 'LiteLoader' ? 'LITELOADER' : 'FORGE')
++        }
++    }
++    loaderEl.textContent = loader || ''
++    loaderEl.hidden = loader == null
++
++    const mcVersion = raw != null ? raw.minecraftVersion : null
++    document.getElementById('server_version_text').textContent = mcVersion != null ? Lang.queryJS('landing.serverStatus.version', { version: mcVersion }) : ''
++    document.getElementById('server_game_version').textContent = mcVersion != null ? mcVersion : '-'
++}
++
++/**
++ * Update every element which displays the server's online state.
++ */
++function setServerStatusUI(online, players, ping){
++    const badge = document.getElementById('serverStateBadge')
++    badge.className = online ? 'state-online' : 'state-offline'
++    badge.textContent = Lang.queryJS(online ? 'landing.serverStatus.stateOnline' : 'landing.serverStatus.stateOffline')
++    document.getElementById('player_count').textContent = players
++    document.getElementById('server_ping').textContent = ping
++    const st = document.getElementById('server_state_text')
++    st.className = online ? 'state-online' : 'state-offline'
++    st.textContent = Lang.queryJS(online ? 'landing.serverStatus.serverOnline' : 'landing.serverStatus.serverOffline')
++}
++
+ // Bind selected server
+ function updateSelectedServer(serv){
+     if(getCurrentView() === VIEWS.settings){
+@@ -156,15 +208,14 @@
+     }
+     ConfigManager.setSelectedServer(serv != null ? serv.rawServer.id : null)
+     ConfigManager.save()
+-    server_selection_button.innerHTML = '&#8226; ' + (serv != null ? serv.rawServer.name : Lang.queryJS('landing.noSelection'))
+-    //image_seal.src = serv != null ? serv.rawServer.icon : "assets/images/icon.gif"
++    setServerInfoUI(serv)
+     if(getCurrentView() === VIEWS.settings){
+         animateSettingsTabRefresh()
+     }
+     setLaunchEnabled(serv != null)
+ }
+ // Real text is set in uibinder.js on distributionIndexDone.
+-server_selection_button.innerHTML = '&#8226; ' + Lang.queryJS('landing.selectedServer.loading')
++document.getElementById('server_name').textContent = Lang.queryJS('landing.selectedServer.loading')
+ server_selection_button.onclick = async e => {
+     e.target.blur()
+     await toggleServerSelection(true)
+@@ -239,31 +290,21 @@
+     loggerLanding.info('Refreshing Server Status')
+     const serv = (await DistroAPI.getDistribution()).getServerById(ConfigManager.getSelectedServer())
+ 
+-    let pLabel = Lang.queryJS('landing.serverStatus.server')
+-    let pVal = Lang.queryJS('landing.serverStatus.offline')
++    let online = false
++    let players = '-'
++    let ping = '-'
+ 
+     try {
+-
++        const started = Date.now()
+         const servStat = await getServerStatus(47, serv.hostname, serv.port)
+-        console.log(servStat)
+-        pLabel = Lang.queryJS('landing.serverStatus.players')
+-        pVal = servStat.players.online + '/' + servStat.players.max
+-
++        ping = (Date.now() - started) + ' ms'
++        players = servStat.players.online + '/' + servStat.players.max
++        online = true
+     } catch (err) {
+         loggerLanding.warn('Unable to refresh server status, assuming offline.')
+         loggerLanding.debug(err)
+     }
+-    if(fade){
+-        $('#server_status_wrapper').fadeOut(250, () => {
+-            document.getElementById('landingPlayerLabel').innerHTML = pLabel
+-            document.getElementById('player_count').innerHTML = pVal
+-            $('#server_status_wrapper').fadeIn(500)
+-        })
+-    } else {
+-        document.getElementById('landingPlayerLabel').innerHTML = pLabel
+-        document.getElementById('player_count').innerHTML = pVal
+-    }
+-    
++    setServerStatusUI(online, players, ping)
+ }
+ 
+ refreshMojangStatuses()
+@@ -1024,3 +1065,57 @@
+ 
+     return await promise
+ }
++
++
++/* Top navigation, bottom bar extras */
++
++const navHome     = document.getElementById('navHome')
++const navNews     = document.getElementById('navNews')
++const navSettings = document.getElementById('navSettings')
++
++function syncNav(){
++    navHome.classList.toggle('active', !newsActive)
++    navNews.classList.toggle('active', newsActive)
++    if(newsActive){
++        // The top bar must stay reachable while the news view is open.
++        $('#topBar, #topBar *').removeAttr('tabindex')
++    }
++}
++
++const originalNewsClick = document.getElementById('newsButton').onclick
++document.getElementById('newsButton').onclick = () => {
++    originalNewsClick()
++    syncNav()
++}
++navHome.onclick = () => { if(newsActive) document.getElementById('newsButton').click() }
++navNews.onclick = () => { if(!newsActive) document.getElementById('newsButton').click() }
++navSettings.onclick = () => document.getElementById('settingsMediaButton').click()
++
++// Open the selected server's game folder.
++document.getElementById('open_folder_button').onclick = async () => {
++    const sid = ConfigManager.getSelectedServer()
++    if(sid == null) return
++    const dir = require('path').join(ConfigManager.getInstanceDirectory(), sid)
++    try {
++        await require('fs-extra').ensureDir(dir)
++        shell.openPath(dir)
++    } catch(err) {
++        loggerLanding.warn('Unable to open the game folder.', err)
++    }
++}
++
++// Launcher version next to the brand name.
++try {
++    document.getElementById('brand_version').textContent = 'v' + remote.app.getVersion()
++} catch(err) {
++    loggerLanding.warn('Unable to read launcher version.', err)
++}
++
++// Distribution source indicator.
++{
++    const info = require('./assets/js/distromanager')
++    const local = info.BYPASS_REMOTE_DISTRO === true
++    const pill = document.getElementById('distroPill')
++    pill.classList.toggle('local', local)
++    document.getElementById('distroPillText').textContent = Lang.queryJS(local ? 'landing.serverStatus.distroLocal' : 'landing.serverStatus.distroOnline')
++}
+diff -ruN -x node_modules -x package-lock.json ./app/assets/lang/en_US.toml .//app/assets/lang/en_US.toml
+--- ./app/assets/lang/en_US.toml	2025-11-19 06:27:47.000000000 +0000
++++ .//app/assets/lang/en_US.toml	2026-11-08 21:02:52.311623369 +0000
+@@ -1,15 +1,25 @@
+ [ejs.landing]
++navHome = "Home"
++navNews = "News"
++navSettings = "Settings"
++statusCardTitle = "Server status"
++statusPlayers = "Players online"
++statusPing = "Ping (latency)"
++statusGameVersion = "Game version"
++statusMojang = "Mojang services"
++switchServer = "Switch"
++openFolder = "Open game folder"
+ updateAvailableTooltip = "Update Available"
+ usernamePlaceholder = "Username"
+ usernameEditButton = "Edit"
+ settingsTooltip = "Settings"
+ serverStatus = "SERVER"
+-serverStatusPlaceholder = "OFFLINE"
++serverStatusPlaceholder = "Offline"
+ mojangStatus = "MOJANG STATUS"
+ mojangStatusTooltipTitle = "Services"
+ mojangStatusNETitle = "Non&nbsp;Essential"
+ newsButton = "NEWS"
+-launchButton = "PLAY"
++launchButton = "Launch game"
+ launchButtonPlaceholder = "&#8226; No Server Selected"
+ launchDetails = "Please wait.."
+ newsNavigationStatus = "{currentPage} of {totalPages}"
+@@ -166,6 +176,13 @@
+ loading = "Loading.."
+ 
+ [js.landing.serverStatus]
++stateOnline = "Online"
++stateOffline = "Offline"
++serverOnline = "Server Online"
++serverOffline = "Server Offline"
++version = "Version {version}"
++distroOnline = "Distribution: Online"
++distroLocal = "Distribution: Local"
+ server = "SERVER LOBBY"
+ offline = "OFFLINE"
+ players = "PLAYERS"
+diff -ruN -x node_modules -x package-lock.json ./app/assets/lang/th_TH.toml .//app/assets/lang/th_TH.toml
+--- ./app/assets/lang/th_TH.toml	2025-11-19 06:27:47.000000000 +0000
++++ .//app/assets/lang/th_TH.toml	2026-11-08 21:02:52.312117061 +0000
+@@ -1,15 +1,25 @@
+ [ejs.landing]
++navHome = "หน้าหลัก"
++navNews = "ข่าวสาร"
++navSettings = "ตั้งค่า"
++statusCardTitle = "สถานะเซิร์ฟเวอร์"
++statusPlayers = "ผู้เล่นออนไลน์"
++statusPing = "Ping (ความหน่วง)"
++statusGameVersion = "เวอร์ชันเกม"
++statusMojang = "บริการ Mojang"
++switchServer = "เปลี่ยน"
++openFolder = "เปิดโฟลเดอร์เกม"
+ updateAvailableTooltip = "Update Available"
+ usernamePlaceholder = "Username"
+ usernameEditButton = "Switch"
+ settingsTooltip = "การตั้งค่า"
+ serverStatus = "SERVER"
+-serverStatusPlaceholder = "OFFLINE"
++serverStatusPlaceholder = "ออฟไลน์"
+ mojangStatus = "MOJANG STATUS"
+ mojangStatusTooltipTitle = "Services"
+ mojangStatusNETitle = "Non&nbsp;Essential"
+ newsButton = "ข่าวสาร"
+-launchButton = "เล่น"
++launchButton = "เริ่มเกม"
+ launchButtonPlaceholder = "&#8226; ไม่มีเซิร์ฟเวอร์ให้ลือก"
+ launchDetails = "รอสักครู่.."
+ newsNavigationStatus = "{currentPage} of {totalPages}"
+@@ -171,6 +181,13 @@
+ loading = "Loading.."
+ 
+ [js.landing.serverStatus]
++stateOnline = "ออนไลน์"
++stateOffline = "ออฟไลน์"
++serverOnline = "เซิร์ฟเวอร์ออนไลน์"
++serverOffline = "เซิร์ฟเวอร์ออฟไลน์"
++version = "เวอร์ชัน {version}"
++distroOnline = "Distribution: ออนไลน์"
++distroLocal = "Distribution: ในเครื่อง"
+ server = "SERVER"
+ offline = "OFFLINE"
+ players = "LOBBY"
+diff -ruN -x node_modules -x package-lock.json ./app/landing.ejs .//app/landing.ejs
+--- ./app/landing.ejs	2025-11-19 06:27:47.000000000 +0000
++++ .//app/landing.ejs	2026-11-08 21:02:45.775368050 +0000
+@@ -1,22 +1,28 @@
+ <div id="landingContainer" style="display: none;">
+-    <div id="upper">
+-        <div id="left">
++    <div id="topBar">
++        <div id="brand">
+             <div id="image_seal_container">
+                 <img id="image_seal" src="assets/images/SealCircle.png"/>
+                 <div id="updateAvailableTooltip"><%- lang('landing.updateAvailableTooltip') %></div>
+             </div>
++            <span id="brand_name">Operation Launcher</span>
++            <span id="brand_version"></span>
+         </div>
+-        <div id="content">
+-        </div>
+-        <div id="right">
+-            <div id="rightContainer">
+-                <div id="user_content">
++        <nav id="topNav">
++            <button class="navTab active" id="navHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span><%- lang('landing.navHome') %></span></button>
++            <button class="navTab" id="navNews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13a1 1 0 0 1 1 1v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M18 8h2a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2"/><path d="M8 8h6M8 12h6M8 16h4"/></svg><span><%- lang('landing.navNews') %></span><div id="newsButtonAlert" style="display: none;"></div></button>
++            <button class="navTab" id="navSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span><%- lang('landing.navSettings') %></span></button>
++        </nav>
++        <div id="topRight">
++            <div id="user_content">
++                <div id="avatarContainer"></div>
++                <div id="user_meta">
+                     <span id="user_text"><%- lang('landing.usernamePlaceholder') %></span>
+-                    <div id="avatarContainer">
+-                        <button id="avatarOverlay"><%- lang('landing.usernameEditButton') %></button>
+-                    </div>
++                    <span id="user_status"></span>
+                 </div>
+-                <div id="mediaContent">
++                <button id="avatarOverlay" title="<%- lang('landing.usernameEditButton') %>"><%- lang('landing.usernameEditButton') %></button>
++            </div>
++            <div id="mediaContent">
+                     <div id="internalMedia">
+                         <div class="mediaContainer" id="settingsMediaContainer">
+                             <button class="mediaButton" id="settingsMediaButton">
+@@ -98,33 +104,28 @@
+                                 </div>
+                             <% } %>
+                         </div>
+-                        <div class="mediaContainer">
+-                            <a href="<%- lang('landing.mediaYouTubeURL') %>" class="mediaURL" id="youtubeURL">
+-                                <svg id="youtubeSVG" class="mediaSVG" viewBox="35.34 34.3575 70.68 68.71500">
+-                                    <g>
+-                                        <path d="M84.8,69.52,65.88,79.76V59.27Zm23.65.59c0-5.14-.79-17.63-3.94-20.57S99,45.86,73.37,45.86s-28,.73-31.14,3.68S38.29,65,38.29,70.11s.79,17.63,3.94,20.57,5.52,3.68,31.14,3.68,28-.74,31.14-3.68,3.94-15.42,3.94-20.57"/>
+-                                    </g>
+-                                </svg>
+-                            </a>
+-                        </div>
++                        
+                         <% } %>
+                 </div>
+-            </div>
+         </div>
+     </div>
++    <div id="upper"></div>
+     <div id="lower">
+         <div id="left">
+             <div class="bot_wrapper">
+                 <div id="content">
+-                    <div id="server_status_wrapper">
+-                        <span class="bot_label" id="landingPlayerLabel"><%- lang('landing.serverStatus') %></span>
+-                        <span id="player_count"><%- lang('landing.serverStatusPlaceholder') %></span>
+-                    </div>
+-                    <div class="bot_divider"></div>
+-                    <div id="mojangStatusWrapper">
+-                        <span class="bot_label"><%- lang('landing.mojangStatus') %></span>
+-                        <span id="mojang_status_icon">&#8226;</span>
+-                        <div id="mojangStatusTooltip">
++                    <div id="statusCard">
++                        <div class="sc_head">
++                            <span class="sc_title"><%- lang('landing.statusCardTitle') %></span>
++                            <span id="serverStateBadge" class="state-offline"><%- lang('landing.serverStatusPlaceholder') %></span>
++                        </div>
++                        <div class="sc_row"><span class="sc_label"><%- lang('landing.statusPlayers') %></span><span id="player_count">-</span></div>
++                        <div class="sc_row"><span class="sc_label"><%- lang('landing.statusPing') %></span><span id="server_ping">-</span></div>
++                        <div class="sc_row"><span class="sc_label"><%- lang('landing.statusGameVersion') %></span><span id="server_game_version">-</span></div>
++                        <div class="sc_row" id="mojangStatusWrapper">
++                            <span class="sc_label"><%- lang('landing.statusMojang') %></span>
++                            <span id="mojang_status_icon">&#8226;</span>
++                            <div id="mojangStatusTooltip">
+                             <div id="mojangStatusTooltipTitle"><%- lang('landing.mojangStatusTooltipTitle') %></div>
+                             <div id="mojangStatusEssentialContainer">
+                                 <!-- Essential Mojang services are populated here. -->
+@@ -138,6 +139,7 @@
+                                 <!-- Non Essential Mojang services are populated here. -->
+                             </div>
+                         </div>
++                        </div>
+                     </div>
+                 </div>
+             </div>
+@@ -145,31 +147,38 @@
+         <div id="center">
+             <div class="bot_wrapper">
+                 <div id="content">
+-                    <button id="newsButton">
+-                        <!--<img src="assets/images/icons/arrow.svg" id="newsButtonSVG"/>-->
+-                        <div id="newsButtonAlert" style="display: none;"></div>
+-                        <svg id="newsButtonSVG" viewBox="0 0 24.87 13.97">
+-                            <defs>
+-                                <style>.arrowLine{fill:none;stroke:#FFF;stroke-width:2px;}</style>
+-                            </defs>
+-                            <polyline class="arrowLine" points="0.71 13.26 12.56 1.41 24.16 13.02"/>
+-                        </svg>
+-                        &#10;<span id="newsButtonText"><%- lang('landing.newsButton') %></span>
++                    <button id="newsButton" tabindex="-1" aria-hidden="true">
++                        <svg viewBox="0 0 24.87 13.97" id="newsButtonSVG"><polyline points="0.71 13.26 12.56 1.41 24.16 13.02" fill="none" stroke="#FFF" stroke-width="2"/></svg>
++                        <span id="newsButtonText"><%- lang('landing.newsButton') %></span>
+                     </button>
+                 </div>
+             </div>
+         </div>
+         <div id="right">
++            <div id="distroPill"><span class="pillDot"></span><span id="distroPillText"></span></div>
+             <div class="bot_wrapper">
+                 <div id="launch_content">
++                    <button id="server_selection_button">
++                        <img id="server_icon" alt="" hidden>
++                        <span id="server_text">
++                            <span id="server_nameRow">
++                                <span id="server_name"><%- lang('landing.launchButtonPlaceholder') %></span>
++                                <span id="server_switch"><%- lang('landing.switchServer') %></span>
++                            </span>
++                            <span id="server_meta">
++                                <span id="server_loader" hidden></span>
++                                <span id="server_version_text"></span>
++                                <span class="dotSep">&#8226;</span>
++                                <span id="server_state_text"></span>
++                            </span>
++                        </span>
++                    </button>
+                     <button id="launch_button"><%- lang('landing.launchButton') %></button>
+-                    <div class="bot_divider"></div>
+-                    <button id="server_selection_button" class="bot_label"><%- lang('landing.launchButtonPlaceholder') %></button>
++                    <button id="open_folder_button" title="<%- lang('landing.openFolder') %>" aria-label="<%- lang('landing.openFolder') %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></button>
+                 </div>
+                 <div id="launch_details">
+                     <div id="launch_details_left">
+                         <span id="launch_progress_label">0%</span>
+-                        <div class="bot_divider"></div>
+                     </div>
+                     <div id="launch_details_right">
+                         <progress id="launch_progress" value="22" max="100"></progress>
